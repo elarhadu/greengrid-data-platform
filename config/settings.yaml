@@ -98,3 +98,34 @@ sources:
       - shortwave_radiation
       - direct_radiation
       - diffuse_radiation
+    
+    model: era5
+    wind_speed_unit: ms
+    temperature_unit: celsius
+    precipitation_unit: mm
+
+    cell_selection:
+      Solar Photovoltaics: land
+      Wind Onshore: land
+      Wind Offshore: sea
+    
+    licence: CC BY 4.0
+    attribution: Weather data by Open-Meteo.com
+    batch_frequency: monthly
+    request_delay_seconds: 0.5
+
+    expected_units:
+      time: iso8601
+      temperature_2m: "°C"
+      precipitation: mm
+      cloud_cover: "%"
+      wind_speed_10m: m/s
+      wind_speed_100m: m/s
+      wind_direction_100m: "°"
+      shortwave_radiation: "W/m²"
+      direct_radiation: "W/m²"
+      diffuse_radiation: "W/m²"
+
+    quality:
+      grid_displacement_warning_km: 30
+      allow_missing_values: true
