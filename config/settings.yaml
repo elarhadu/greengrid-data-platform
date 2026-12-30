@@ -135,3 +135,48 @@ sources:
     quality:
       grid_displacement_warning_km: 30
       allow_missing_values: true
+
+  prices:
+    name: Market Index Data
+    provider: Elexon
+    dataset: MID
+    url: https://data.elexon.co.uk/bmrs/api/v1/datasets/MID/stream
+    raw_directory: data/raw/prices
+    timeout: 60
+    batch_days: 31
+
+    settlement_timezone: Europe/London
+    storage_timezone: UTC
+
+    historical:
+      start_date: "2025-01-01"
+      end_date: "2026-12-29"
+
+    incremental:
+      state_file: data/state/prices_watermark.json
+      initial_watermark: "2026-12-29T00:00:00Z"
+      availability_lag_days: 1
+      overlap_days: 7
+
+    required_columns:
+      - dataset
+      - startTime
+      - dataProvider
+      - settlementDate
+      - settlementPeriod
+      - price
+      - volume
+
+    data_providers:
+      - APXMIDP
+      - N2EXMIDP
+
+    units:
+      price: GBP/MWh
+      volume: MWh
+
+    quality:
+      allow_negative_prices: true
+      allow_zero_volume: true
+      allow_missing_provider_records: true
+      allow_negative_volume: false
