@@ -41,6 +41,11 @@ sources:
     raw_directory: data/raw/elexon
     timeout: 60
     batch_days: 7
+    incremental:
+      state_file: data/state/elexon_watermark.json
+      initial_watermark: "2026-12-30T00:00:00Z"
+      overlap_hours: 24
+      safety_lag_minutes: 15
     required_columns:
       - dataset
       - documentId

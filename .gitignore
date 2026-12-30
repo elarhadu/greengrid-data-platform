@@ -45,3 +45,6 @@ htmlcov/
 .databricks/
 spark-warehouse/
 metastore_db/
+
+# Pipeline runtime state
+data/state/
