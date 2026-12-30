@@ -604,7 +604,9 @@ def test_capacity_mismatch_rejection(
         sampling_config
     )
 
-    catalogue.loc[0, "cluster_capacity_mw"] += 10
+    catalogue.loc[0, "cluster_capacity_mw"] = (
+    catalogue["cluster_capacity_mw"].astype(float).iloc[0] + 10.0
+)
 
     with pytest.raises(
         ValueError,
