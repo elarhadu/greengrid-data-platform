@@ -62,10 +62,23 @@ for metadata_path in metadata_files:
         start_date = pd.Timestamp(params["start_date"])
         end_date = pd.Timestamp(params["end_date"])
 
+        # Include only complete calendar-month batches
+        # within the target historical year.
+
         if (
             start_date.year != TARGET_YEAR
             or end_date.year != TARGET_YEAR
         ):
+            continue
+
+        if start_date.day != 1:
+            continue
+
+        expected_month_end = (
+            start_date + pd.offsets.MonthEnd(0)
+        )
+
+        if end_date != expected_month_end:
             continue
 
         file_path = raw_directory / metadata["filename"]
@@ -169,9 +182,18 @@ for metadata_path in metadata_files:
         })
 
 
-print(f"Expected batches: {EXPECTED_BATCHES}")
-print(f"Verified batches: {len(frames)}")
-print(f"Integrity issues: {len(integrity_issues)}")
+print(f"Metadata files discovered: {len(metadata_files):,}")
+print(f"Expected historical batches: {EXPECTED_BATCHES:,}")
+print(f"Verified historical batches: {len(frames):,}")
+
+excluded_batches = (
+    len(metadata_files)
+    - len(frames)
+    - len(integrity_issues)
+)
+
+print(f"Excluded batches: {excluded_batches:,}")
+print(f"Integrity issues: {len(integrity_issues):,}")
 
 if integrity_issues:
     print(

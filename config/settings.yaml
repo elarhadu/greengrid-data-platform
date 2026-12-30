@@ -75,6 +75,12 @@ sources:
       start_date: "2025-01-01"
       end_date: "2025-12-31"
 
+    incremental:
+      state_file: data/state/weather_watermark.json
+      initial_watermark: "2025-12-31T00:00:00Z"
+      availability_lag_days: 7
+      overlap_days: 7
+
     coordinates:
       source_crs: "EPSG:27700"
       target_crs: "EPSG:4326"
