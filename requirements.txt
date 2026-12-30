@@ -6,3 +6,5 @@ urllib3
 PyYAML
 python-dotenv
 pytest
+pyproj
+scikit-learn

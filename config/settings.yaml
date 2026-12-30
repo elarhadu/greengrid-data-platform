@@ -61,3 +61,40 @@ sources:
       - Solar
       - Wind Onshore
       - Wind Offshore
+
+  weather:
+    name: Historical Weather Data
+    provider: Open-Meteo
+    url: https://archive-api.open-meteo.com/v1/archive
+    raw_directory: data/raw/weather
+    location_directory: data/processed/weather
+    timeout: 60
+    timezone: UTC
+
+    historical:
+      start_date: "2025-01-01"
+      end_date: "2025-12-31"
+
+    coordinates:
+      source_crs: "EPSG:27700"
+      target_crs: "EPSG:4326"
+
+    sampling:
+      method: capacity_weighted_kmeans
+      random_state: 42
+      n_init: 20
+      clusters:
+        Solar Photovoltaics: 20
+        Wind Onshore: 20
+        Wind Offshore: 10
+
+    hourly_variables:
+      - temperature_2m
+      - precipitation
+      - cloud_cover
+      - wind_speed_10m
+      - wind_speed_100m
+      - wind_direction_100m
+      - shortwave_radiation
+      - direct_radiation
+      - diffuse_radiation
