@@ -1,0 +1,34 @@
+project:
+  name: greengrid-data-platform
+  environment: development
+
+sources:
+  repd:
+    name: Renewable Energy Planning Database
+    provider: DESNZ
+    publication: October 2026
+    url: https://assets.publishing.service.gov.uk/media/6af42ff0a4004bdbe54e54a5/REPD_Publication_Q3_2026.csv
+    encoding: cp1252
+    raw_directory: data/raw/repd
+    filename: repd_october_2026.csv
+    timeout: 60
+    licence: Open Government Licence v3.0
+
+    required_columns:
+      - Ref ID
+      - Site Name
+      - Operator (or Applicant)
+      - Technology Type
+      - Installed Capacity (MWelec)
+      - Development Status (short)
+      - Record Last Updated (dd/mm/yyyy)
+      - Country
+      - Region
+      - X-coordinate
+      - Y-coordinate
+      - Operational
+
+    target_technologies:
+      - Solar Photovoltaics
+      - Wind Onshore
+      - Wind Offshore

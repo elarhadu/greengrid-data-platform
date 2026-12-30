@@ -1,0 +1,8 @@
+pandas
+numpy
+pyarrow
+requests
+urllib3
+PyYAML
+python-dotenv
+pytest

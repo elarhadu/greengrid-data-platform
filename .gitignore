@@ -1,0 +1,47 @@
+# Virtual environments
+.venv/
+.venv_backup/
+venv/
+
+# Python cache and build files
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Credentials and environment variables
+.env
+.env.*
+!.env.example
+.databrickscfg
+
+# Local datasets
+data/raw/
+data/processed/
+data/bronze/
+data/silver/
+data/gold/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE settings
+.vscode/
+.idea/
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
+
+# Databricks and Spark
+.databricks/
+spark-warehouse/
+metastore_db/
