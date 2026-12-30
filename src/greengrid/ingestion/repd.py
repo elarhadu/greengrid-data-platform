@@ -5,36 +5,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
-import requests
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
+from greengrid.utils.http import create_session
 
 from greengrid.utils.config import ROOT_DIR, load_config
 
 
 logger = logging.getLogger(__name__)
-
-
-def create_session() -> requests.Session:
-    """Create an HTTP session with automatic retries."""
-
-    retry = Retry(
-        total=3,
-        backoff_factor=2,
-        status_forcelist=[429, 500, 502, 503, 504],
-        allowed_methods=["GET"],
-        respect_retry_after_header=True
-    )
-
-    session = requests.Session()
-
-    session.mount(
-        "https://",
-        HTTPAdapter(max_retries=retry)
-    )
-
-    return session
-
 
 def validate_schema(
     df: pd.DataFrame,

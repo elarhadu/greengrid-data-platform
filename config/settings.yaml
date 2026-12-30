@@ -32,3 +32,27 @@ sources:
       - Solar Photovoltaics
       - Wind Onshore
       - Wind Offshore
+
+  elexon:
+    name: Actual or Estimated Wind and Solar Power Generation
+    provider: Elexon
+    dataset: AGWS
+    url: https://data.elexon.co.uk/bmrs/api/v1/datasets/AGWS/stream
+    raw_directory: data/raw/elexon
+    timeout: 60
+    batch_days: 7
+    required_columns:
+      - dataset
+      - documentId
+      - documentRevisionNumber
+      - publishTime
+      - businessType
+      - psrType
+      - quantity
+      - startTime
+      - settlementDate
+      - settlementPeriod
+    target_technologies:
+      - Solar
+      - Wind Onshore
+      - Wind Offshore
