@@ -1,0 +1,6 @@
+streamlit
+plotly
+databricks-sql-connector
+databricks-sdk
+python-dotenv
+pandas
