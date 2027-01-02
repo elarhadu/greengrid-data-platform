@@ -1,7 +1,7 @@
 """Tests of the custom dashboard's business-data presentation, no warehouse required."""
 import unittest
 import pandas as pd
-from dashboard.presentation import period_comparisons, weather_snapshot, build_payload
+from dashboard.presentation import period_comparisons, period_generation_analysis, weather_snapshot, build_payload
 
 
 class PresentationTests(unittest.TestCase):
@@ -29,6 +29,42 @@ class PresentationTests(unittest.TestCase):
         rows=period_comparisons(frame,'Monthly')
         self.assertEqual([r['change_gwh'] for r in rows],[None,None])
 
+    def test_monthly_generation_and_daily_average(self):
+        frame = pd.DataFrame({
+            'settlement_date': pd.to_datetime(['2026-01-01', '2026-02-01']),
+            'observed_generation_mwh': [10727120, 9562460],
+        })
+        rows = period_generation_analysis(frame, 'Monthly', '2026-01-01', '2026-02-28')
+        self.assertEqual([r['calendar_days'] for r in rows], [31, 28])
+        self.assertAlmostEqual(rows[0]['generation_gwh'], 10727.12)
+        self.assertAlmostEqual(rows[1]['generation_gwh'], 9562.46)
+        self.assertAlmostEqual(rows[1]['change_gwh'], -1164.66)
+        self.assertAlmostEqual(rows[0]['avg_daily_gwh'], 10727.12 / 31)
+        self.assertAlmostEqual(rows[1]['avg_daily_gwh'], 9562.46 / 28)
+        self.assertIsNone(rows[0]['change_gwh'])
+
+    def test_selected_days_missing_intervals_and_zero(self):
+        frame = pd.DataFrame({
+            'settlement_date': pd.to_datetime(['2025-01-20', '2025-03-01']),
+            'observed_generation_mwh': [12000, 0],
+        })
+        rows = period_generation_analysis(frame, 'Monthly', '2025-01-20', '2025-03-04')
+        self.assertEqual([r['calendar_days'] for r in rows], [12, 28, 4])
+        self.assertEqual([r['generation_gwh'] for r in rows], [12, None, 0])
+        self.assertEqual([r['avg_daily_gwh'] for r in rows], [1, None, 0])
+        self.assertEqual([r['change_gwh'] for r in rows], [None, None, None])
+        self.assertEqual(rows[0]['selected_start'], '2025-01-20')
+        self.assertEqual(rows[2]['selected_end'], '2025-03-04')
+
+    def test_weekly_average_counts_dates_not_technologies(self):
+        frame = pd.DataFrame({
+            'settlement_date': pd.to_datetime(['2026-01-01', '2026-01-01', '2026-01-05']),
+            'observed_generation_mwh': [4000, 8000, 7000],
+        })
+        rows = period_generation_analysis(frame, 'Weekly', '2026-01-01', '2026-01-11')
+        self.assertEqual([r['calendar_days'] for r in rows], [4, 7])
+        self.assertEqual([r['avg_daily_gwh'] for r in rows], [3, 1])
+
     def test_weather_uses_latest_observed_date(self):
         w=weather_snapshot(self.fixture())
         self.assertEqual(w['date'],'01 Mar 2025')
@@ -50,6 +86,7 @@ class PresentationTests(unittest.TestCase):
         self.assertEqual(len(data['daily']),2)
         self.assertEqual(data['summary']['capture'],'£80.00/MWh')
         self.assertEqual(data['changes']['Monthly'][0]['change_gwh'],-2.0)
+        self.assertEqual([r['calendar_days'] for r in data['generation_analysis']['Monthly']], [28, 1])
         self.assertEqual(build_payload(self.fixture(),cap,{'page':'Assets'})['asset_summary']['projects'],'2')
 
 if __name__=='__main__':unittest.main()

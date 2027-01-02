@@ -40,7 +40,7 @@ The following figures describe the validated development baseline, not a live op
 | Individual weather measurements | 7,797,600 |
 | Gold half-hourly technology records | 104,832 |
 | Gold daily technology records | 2,184 |
-| Automated local tests | 593 passed |
+| Automated local tests | 596 passed |
 
 The Gold performance baseline covers **1 January 2025 to 29 December 2026** across solar PV, onshore wind and offshore wind. Source windows differ: the historical weather dataset was extended to 23 December 2026, while generation ingestion includes observations around the analytical boundary. The Gold calendar makes coverage differences visible instead of silently treating missing observations as zero.
 
@@ -157,19 +157,37 @@ Additional validations cover:
 
 ## Dashboard
 
-The Streamlit dashboard consumes the Gold daily performance and project capacity models.
+GreenGrid provides an interactive, full-screen Streamlit dashboard
+connected to Databricks Gold analytical tables.
 
-| View | Analysis |
+### Performance overview
+
+![Performance overview](docs/screenshots/overview.png)
+
+### Analytical views
+
+| Renewable generation | Market analytics |
 | --- | --- |
-| Overview | Generation change, energy mix, historical weather snapshot and data reliability |
-| Generation | Technology-level generation and representative weather trends |
-| Market | Wholesale benchmark prices, capture prices and indicative market value |
-| Assets | Project counts and capacity by technology, country and development status |
-| Data quality | Completeness measurements and availability trends |
+| ![Generation](docs/screenshots/generation.png) | ![Market](docs/screenshots/market.png) |
 
-Date and technology filters, interval selection and report export support interactive exploration.
+| Renewable assets | Data reliability |
+| --- | --- |
+| ![Assets](docs/screenshots/assets.png) | ![Data quality](docs/screenshots/data-quality.png) |
 
-**Interpretation:** market values are indicative benchmark estimates, not realised revenue. Weather represents the latest available historical observation, not live conditions. Project capacity is based on the REPD snapshot, not a portfolio of owned assets. Dashboard artwork is illustrative.
+### Dashboard functionality
+
+- Interactive date range and technology filters.
+- Daily, weekly and monthly aggregation.
+- Total generation, generation change and average daily generation.
+- Interactive generation-mix visualisation and chart tooltips.
+- Wholesale market prices and benchmark capture prices.
+- Renewable project capacity and geographical distribution.
+- Data completeness and availability monitoring.
+- CSV report export.
+
+Market values are indicative estimates, not realised revenue.
+Weather measurements represent historical observations, not live
+conditions. Missing observations are not replaced with zero.
 
 ## Repository structure
 

@@ -58,6 +58,40 @@ def period_comparisons(frame, frequency):
     return records(totals[['period','generation_gwh','previous_gwh','change_gwh']].iloc[1:])
 
 
+def period_generation_analysis(frame, frequency, start, end):
+    """Aggregate observed energy over the selected local settlement dates.
+
+    The denominator is the number of selected calendar days, not the number
+    of rows, technologies, or days with observations. Missing energy stays
+    missing, and comparisons never skip missing intervening intervals.
+    """
+    freq = {'Daily': 'D', 'Weekly': 'W-SUN', 'Monthly': 'M'}[frequency]
+    dates = pd.date_range(start, end, freq='D')
+    if dates.empty:
+        return []
+    calendar = pd.DataFrame({'date': dates, 'period': dates.to_period(freq).start_time})
+    periods = calendar.groupby('period').agg(
+        selected_start=('date', 'min'),
+        selected_end=('date', 'max'),
+        calendar_days=('date', 'size'),
+    )
+    selected = frame.loc[frame['settlement_date'].between(dates[0], dates[-1])].copy()
+    selected['period'] = selected['settlement_date'].dt.to_period(freq).dt.start_time
+    observed = selected.groupby('period')['observed_generation_mwh'].sum(min_count=1)
+    periods['generation_gwh'] = observed.reindex(periods.index) / 1000
+    periods['previous_gwh'] = periods['generation_gwh'].shift(1)
+    periods['change_gwh'] = periods['generation_gwh'] - periods['previous_gwh']
+    periods['avg_daily_gwh'] = periods['generation_gwh'] / periods['calendar_days']
+    periods['previous_avg_daily_gwh'] = periods['avg_daily_gwh'].shift(1)
+    periods['avg_daily_change_gwh'] = (
+        periods['avg_daily_gwh'] - periods['previous_avg_daily_gwh']
+    )
+    periods = periods.reset_index()
+    for column in ['period', 'selected_start', 'selected_end']:
+        periods[column] = periods[column].dt.strftime('%Y-%m-%d')
+    return records(periods)
+
+
 def build_payload(daily,capacity,state):
     min_date=daily['settlement_date'].min().date().isoformat();max_date=daily['settlement_date'].max().date().isoformat()
     techs=sorted(daily['technology'].dropna().unique().tolist())
@@ -98,6 +132,10 @@ def build_payload(daily,capacity,state):
         agg=monthly_performance(f,frequency);agg['period']=agg['period'].dt.strftime('%Y-%m-%d')
         d['periods'][frequency]=records(agg)
     d['changes']={frequency:period_comparisons(f,frequency) for frequency in ['Daily','Weekly','Monthly']}
+    d['generation_analysis'] = {
+        frequency: period_generation_analysis(f, frequency, start, end)
+        for frequency in ['Daily', 'Weekly', 'Monthly']
+    }
     d['benchmark']=records(market_reference(f))
     export_cols=['settlement_date','technology','expected_periods','observed_generation_periods','available_price_periods','available_weather_periods','valued_generation_periods','observed_generation_mwh','priced_generation_mwh','indicative_market_value_gbp','benchmark_capture_price_gbp_mwh','average_market_price_gbp_mwh','average_temperature_c','average_wind_speed_ms','average_radiation_wm2','average_cloud_cover_pct','generation_coverage_pct','price_coverage_pct','weather_coverage_pct','valuation_coverage_pct']
     d['daily']=records(f[export_cols]);return d
